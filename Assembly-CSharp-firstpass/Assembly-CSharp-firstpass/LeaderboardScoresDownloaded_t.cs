@@ -1,0 +1,23 @@
+﻿using System;
+using System.Runtime.InteropServices;
+
+namespace Steamworks
+{
+	// Token: 0x020000EB RID: 235
+	[CallbackIdentity(1105)]
+	[StructLayout(0, Pack = 8)]
+	public struct LeaderboardScoresDownloaded_t
+	{
+		// Token: 0x040002CE RID: 718
+		public const int k_iCallback = 1105;
+
+		// Token: 0x040002CF RID: 719
+		public SteamLeaderboard_t m_hSteamLeaderboard;
+
+		// Token: 0x040002D0 RID: 720
+		public SteamLeaderboardEntries_t m_hSteamLeaderboardEntries;
+
+		// Token: 0x040002D1 RID: 721
+		public int m_cEntryCount;
+	}
+}

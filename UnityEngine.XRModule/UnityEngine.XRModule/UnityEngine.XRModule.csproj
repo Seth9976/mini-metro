@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{AA08A862-2A2F-4EB5-A6C6-B1A3BA72C75C}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>UnityEngine.XR</RootNamespace>
+    <AssemblyName>UnityEngine.XRModule</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>..\..\..\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>..\..\..\UnityEngine.PhysicsModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.SharedInternalsModule">
+      <HintPath>..\..\..\UnityEngine.SharedInternalsModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.SubsystemsModule">
+      <HintPath>..\..\..\UnityEngine.SubsystemsModule.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AvailableTrackingData.cs" />
+    <Compile Include="Bone.cs" />
+    <Compile Include="ConnectionChangeType.cs" />
+    <Compile Include="Eyes.cs" />
+    <Compile Include="Hand.cs" />
+    <Compile Include="HashCodeHelper.cs" />
+    <Compile Include="InputDevice.cs" />
+    <Compile Include="InputDevices.cs" />
+    <Compile Include="InputFeatureType.cs" />
+    <Compile Include="InputFeatureUsage.cs" />
+    <Compile Include="InputTracking.cs" />
+    <Compile Include="MeshGenerationResult.cs" />
+    <Compile Include="MeshGenerationStatus.cs" />
+    <Compile Include="MeshId.cs" />
+    <Compile Include="MeshVertexAttributes.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="XRDisplaySubsystem.cs" />
+    <Compile Include="XRDisplaySubsystemDescriptor.cs" />
+    <Compile Include="XRInputSubsystem.cs" />
+    <Compile Include="XRInputSubsystemDescriptor.cs" />
+    <Compile Include="XRMeshSubsystem.cs" />
+    <Compile Include="XRMeshSubsystemDescriptor.cs" />
+    <Compile Include="XRNode.cs" />
+    <Compile Include="XRNodeState.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

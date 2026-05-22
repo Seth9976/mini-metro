@@ -1,0 +1,13 @@
+﻿using System;
+using System.Runtime.InteropServices;
+
+namespace System.Threading
+{
+	/// <summary>Represents the method that handles calls from a <see cref="T:System.Threading.Timer" />.</summary>
+	/// <param name="state">An object containing application-specific information relevant to the method invoked by this delegate, or null. </param>
+	/// <filterpriority>2</filterpriority>
+	// Token: 0x02000276 RID: 630
+	// (Invoke) Token: 0x0600173F RID: 5951
+	[ComVisible(true)]
+	public delegate void TimerCallback(object state);
+}

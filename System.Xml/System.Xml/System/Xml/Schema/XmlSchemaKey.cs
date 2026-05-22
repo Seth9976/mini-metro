@@ -1,0 +1,10 @@
+﻿using System;
+
+namespace System.Xml.Schema
+{
+	/// <summary>This class represents the key element from XMLSchema as specified by the World Wide Web Consortium (W3C).</summary>
+	// Token: 0x02000289 RID: 649
+	public class XmlSchemaKey : XmlSchemaIdentityConstraint
+	{
+	}
+}

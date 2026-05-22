@@ -1,0 +1,277 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine.Scripting;
+
+namespace UnityEngine
+{
+	// Token: 0x0200000C RID: 12
+	internal class SendMouseEvents
+	{
+		// Token: 0x0600003C RID: 60 RVA: 0x0000229C File Offset: 0x0000049C
+		private static void UpdateMouse()
+		{
+			bool flag = SendMouseEvents.s_GetMouseState != null;
+			if (flag)
+			{
+				KeyValuePair<int, Vector2> keyValuePair = SendMouseEvents.s_GetMouseState();
+				SendMouseEvents.s_MousePosition = keyValuePair.Value;
+				SendMouseEvents.s_MouseButtonPressedThisFrame = keyValuePair.Key == 2;
+				SendMouseEvents.s_MouseButtonIsPressed = keyValuePair.Key != 0;
+			}
+			else
+			{
+				bool flag2 = !Input.CheckDisabled();
+				if (flag2)
+				{
+					SendMouseEvents.s_MousePosition = Input.mousePosition;
+					SendMouseEvents.s_MouseButtonPressedThisFrame = Input.GetMouseButtonDown(0);
+					SendMouseEvents.s_MouseButtonIsPressed = Input.GetMouseButton(0);
+				}
+				else
+				{
+					SendMouseEvents.s_MousePosition = default(Vector2);
+					SendMouseEvents.s_MouseButtonPressedThisFrame = false;
+					SendMouseEvents.s_MouseButtonIsPressed = false;
+				}
+			}
+		}
+
+		// Token: 0x0600003D RID: 61 RVA: 0x0000233D File Offset: 0x0000053D
+		[RequiredByNativeCode]
+		private static void SetMouseMoved()
+		{
+			SendMouseEvents.s_MouseUsed = true;
+		}
+
+		// Token: 0x0600003E RID: 62 RVA: 0x00002348 File Offset: 0x00000548
+		[RequiredByNativeCode]
+		private static void DoSendMouseEvents(int skipRTCameras)
+		{
+			SendMouseEvents.UpdateMouse();
+			Vector2 vector = SendMouseEvents.s_MousePosition;
+			int allCamerasCount = Camera.allCamerasCount;
+			bool flag = SendMouseEvents.m_Cameras == null || SendMouseEvents.m_Cameras.Length != allCamerasCount;
+			if (flag)
+			{
+				SendMouseEvents.m_Cameras = new Camera[allCamerasCount];
+			}
+			Camera.GetAllCameras(SendMouseEvents.m_Cameras);
+			for (int i = 0; i < SendMouseEvents.m_CurrentHit.Length; i++)
+			{
+				SendMouseEvents.m_CurrentHit[i] = default(SendMouseEvents.HitInfo);
+			}
+			bool flag2 = !SendMouseEvents.s_MouseUsed;
+			if (flag2)
+			{
+				foreach (Camera camera in SendMouseEvents.m_Cameras)
+				{
+					bool flag3 = camera == null || (skipRTCameras != 0 && camera.targetTexture != null);
+					if (!flag3)
+					{
+						int targetDisplay = camera.targetDisplay;
+						Vector3 vector2 = Display.RelativeMouseAt(vector);
+						bool flag4 = vector2 != Vector3.zero;
+						if (flag4)
+						{
+							int num = (int)vector2.z;
+							bool flag5 = num != targetDisplay;
+							if (flag5)
+							{
+								goto IL_0368;
+							}
+							float num2 = (float)Screen.width;
+							float num3 = (float)Screen.height;
+							bool flag6 = targetDisplay > 0 && targetDisplay < Display.displays.Length;
+							if (flag6)
+							{
+								num2 = (float)Display.displays[targetDisplay].systemWidth;
+								num3 = (float)Display.displays[targetDisplay].systemHeight;
+							}
+							Vector2 vector3 = new Vector2(vector2.x / num2, vector2.y / num3);
+							bool flag7 = vector3.x < 0f || vector3.x > 1f || vector3.y < 0f || vector3.y > 1f;
+							if (flag7)
+							{
+								goto IL_0368;
+							}
+						}
+						else
+						{
+							vector2 = vector;
+						}
+						bool flag8 = !camera.pixelRect.Contains(vector2);
+						if (!flag8)
+						{
+							bool flag9 = camera.eventMask == 0;
+							if (!flag9)
+							{
+								Ray ray = camera.ScreenPointToRay(vector2);
+								float z = ray.direction.z;
+								float num4 = (Mathf.Approximately(0f, z) ? float.PositiveInfinity : Mathf.Abs((camera.farClipPlane - camera.nearClipPlane) / z));
+								GameObject gameObject = CameraRaycastHelper.RaycastTry(camera, ray, num4, camera.cullingMask & camera.eventMask);
+								bool flag10 = gameObject != null;
+								if (flag10)
+								{
+									SendMouseEvents.m_CurrentHit[1].target = gameObject;
+									SendMouseEvents.m_CurrentHit[1].camera = camera;
+								}
+								else
+								{
+									bool flag11 = camera.clearFlags == CameraClearFlags.Skybox || camera.clearFlags == CameraClearFlags.Color;
+									if (flag11)
+									{
+										SendMouseEvents.m_CurrentHit[1].target = null;
+										SendMouseEvents.m_CurrentHit[1].camera = null;
+									}
+								}
+								GameObject gameObject2 = CameraRaycastHelper.RaycastTry2D(camera, ray, num4, camera.cullingMask & camera.eventMask);
+								bool flag12 = gameObject2 != null;
+								if (flag12)
+								{
+									SendMouseEvents.m_CurrentHit[2].target = gameObject2;
+									SendMouseEvents.m_CurrentHit[2].camera = camera;
+								}
+								else
+								{
+									bool flag13 = camera.clearFlags == CameraClearFlags.Skybox || camera.clearFlags == CameraClearFlags.Color;
+									if (flag13)
+									{
+										SendMouseEvents.m_CurrentHit[2].target = null;
+										SendMouseEvents.m_CurrentHit[2].camera = null;
+									}
+								}
+							}
+						}
+					}
+					IL_0368:;
+				}
+			}
+			for (int k = 0; k < SendMouseEvents.m_CurrentHit.Length; k++)
+			{
+				SendMouseEvents.SendEvents(k, SendMouseEvents.m_CurrentHit[k]);
+			}
+			SendMouseEvents.s_MouseUsed = false;
+		}
+
+		// Token: 0x0600003F RID: 63 RVA: 0x00002708 File Offset: 0x00000908
+		private static void SendEvents(int i, SendMouseEvents.HitInfo hit)
+		{
+			bool flag = SendMouseEvents.s_MouseButtonPressedThisFrame;
+			bool flag2 = SendMouseEvents.s_MouseButtonIsPressed;
+			bool flag3 = flag;
+			if (flag3)
+			{
+				bool flag4 = hit;
+				if (flag4)
+				{
+					SendMouseEvents.m_MouseDownHit[i] = hit;
+					SendMouseEvents.m_MouseDownHit[i].SendMessage("OnMouseDown");
+				}
+			}
+			else
+			{
+				bool flag5 = !flag2;
+				if (flag5)
+				{
+					bool flag6 = SendMouseEvents.m_MouseDownHit[i];
+					if (flag6)
+					{
+						bool flag7 = SendMouseEvents.HitInfo.Compare(hit, SendMouseEvents.m_MouseDownHit[i]);
+						if (flag7)
+						{
+							SendMouseEvents.m_MouseDownHit[i].SendMessage("OnMouseUpAsButton");
+						}
+						SendMouseEvents.m_MouseDownHit[i].SendMessage("OnMouseUp");
+						SendMouseEvents.m_MouseDownHit[i] = default(SendMouseEvents.HitInfo);
+					}
+				}
+				else
+				{
+					bool flag8 = SendMouseEvents.m_MouseDownHit[i];
+					if (flag8)
+					{
+						SendMouseEvents.m_MouseDownHit[i].SendMessage("OnMouseDrag");
+					}
+				}
+			}
+			bool flag9 = SendMouseEvents.HitInfo.Compare(hit, SendMouseEvents.m_LastHit[i]);
+			if (flag9)
+			{
+				bool flag10 = hit;
+				if (flag10)
+				{
+					hit.SendMessage("OnMouseOver");
+				}
+			}
+			else
+			{
+				bool flag11 = SendMouseEvents.m_LastHit[i];
+				if (flag11)
+				{
+					SendMouseEvents.m_LastHit[i].SendMessage("OnMouseExit");
+				}
+				bool flag12 = hit;
+				if (flag12)
+				{
+					hit.SendMessage("OnMouseEnter");
+					hit.SendMessage("OnMouseOver");
+				}
+			}
+			SendMouseEvents.m_LastHit[i] = hit;
+		}
+
+		// Token: 0x04000036 RID: 54
+		private static bool s_MouseUsed = false;
+
+		// Token: 0x04000037 RID: 55
+		private static readonly SendMouseEvents.HitInfo[] m_LastHit = new SendMouseEvents.HitInfo[3];
+
+		// Token: 0x04000038 RID: 56
+		private static readonly SendMouseEvents.HitInfo[] m_MouseDownHit = new SendMouseEvents.HitInfo[3];
+
+		// Token: 0x04000039 RID: 57
+		private static readonly SendMouseEvents.HitInfo[] m_CurrentHit = new SendMouseEvents.HitInfo[3];
+
+		// Token: 0x0400003A RID: 58
+		private static Camera[] m_Cameras;
+
+		// Token: 0x0400003B RID: 59
+		public static Func<KeyValuePair<int, Vector2>> s_GetMouseState;
+
+		// Token: 0x0400003C RID: 60
+		private static Vector2 s_MousePosition;
+
+		// Token: 0x0400003D RID: 61
+		private static bool s_MouseButtonPressedThisFrame;
+
+		// Token: 0x0400003E RID: 62
+		private static bool s_MouseButtonIsPressed;
+
+		// Token: 0x0200000D RID: 13
+		private struct HitInfo
+		{
+			// Token: 0x06000041 RID: 65 RVA: 0x000028C5 File Offset: 0x00000AC5
+			public void SendMessage(string name)
+			{
+				this.target.SendMessage(name, null, SendMessageOptions.DontRequireReceiver);
+			}
+
+			// Token: 0x06000042 RID: 66 RVA: 0x000028D8 File Offset: 0x00000AD8
+			public static implicit operator bool(SendMouseEvents.HitInfo exists)
+			{
+				return exists.target != null && exists.camera != null;
+			}
+
+			// Token: 0x06000043 RID: 67 RVA: 0x00002908 File Offset: 0x00000B08
+			public static bool Compare(SendMouseEvents.HitInfo lhs, SendMouseEvents.HitInfo rhs)
+			{
+				return lhs.target == rhs.target && lhs.camera == rhs.camera;
+			}
+
+			// Token: 0x0400003F RID: 63
+			public GameObject target;
+
+			// Token: 0x04000040 RID: 64
+			public Camera camera;
+		}
+	}
+}
